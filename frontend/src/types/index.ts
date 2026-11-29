@@ -14,7 +14,7 @@ export type JobRole =
   | string;
 
 export type ExperienceLevel = 'Beginner' | 'Intermediate' | 'Advanced';
-export type InterviewType = 'Technical' | 'HR' | 'Behavioral' | 'Mixed';
+export type InterviewType = 'Technical' | 'HR' | 'Behavioral' | 'DSA' | 'System Design' | 'Mixed';
 export type DifficultyLevel = 'Easy' | 'Medium' | 'Hard';
 
 export interface UserPreference {
@@ -168,4 +168,130 @@ export interface OllamaStatus {
   active_model: string;
   available_models: string[];
   message?: string;
+}
+
+/* Feature 1: Resume & ATS Interfaces */
+export interface ImprovedBullet {
+  original: string;
+  improved: string;
+  rationale: string;
+}
+
+export interface CategoryScores {
+  skills_score: number;
+  keywords_score: number;
+  experience_score: number;
+  education_score: number;
+  formatting_score: number;
+  weights?: Record<string, number>;
+}
+
+export interface ResumeAnalysis {
+  id: number;
+  resume_id: number;
+  user_id: number;
+  target_role: string;
+  target_company?: string;
+  job_description: string;
+  overall_score: number;
+  category_scores: CategoryScores;
+  matched_keywords: string[];
+  missing_keywords: string[];
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: string[];
+  improved_bullets: ImprovedBullet[];
+  created_at: string;
+}
+
+export interface Resume {
+  id: number;
+  user_id: number;
+  filename: string;
+  file_type: 'pdf' | 'docx';
+  file_size: number;
+  parsed_data: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    links?: string[];
+    skills?: string[];
+    education?: string[];
+    experience_snippets?: string[];
+    project_snippets?: string[];
+    word_count?: number;
+  };
+  created_at: string;
+  latest_analysis?: ResumeAnalysis;
+}
+
+/* Feature 2: Voice Interview Interfaces */
+export interface VoiceTranscript {
+  id: number;
+  speaker: 'interviewer' | 'candidate';
+  message: string;
+  question_index: number;
+  created_at: string;
+}
+
+export interface VoiceEvaluationSummary {
+  overall_score: number;
+  criteria_scores: {
+    technical_correctness: number;
+    relevance: number;
+    clarity: number;
+    communication: number;
+    answer_structure: number;
+    problem_solving: number;
+  };
+  strengths: string[];
+  weaknesses: string[];
+  actionable_tips: string[];
+  sample_improvements?: {
+    topic: string;
+    model_response: string;
+  }[];
+}
+
+export interface VoiceInterview {
+  id: number;
+  user_id: number;
+  job_role: string;
+  target_company?: string;
+  interview_category: string;
+  difficulty: string;
+  duration_minutes: number;
+  language: string;
+  is_completed: boolean;
+  overall_score?: number;
+  evaluation_summary?: VoiceEvaluationSummary;
+  started_at: string;
+  completed_at?: string;
+  transcripts: VoiceTranscript[];
+}
+
+export interface VoiceTurnResponse {
+  interviewer_question: string;
+  is_followup: boolean;
+  question_index: number;
+  interviewer_feedback?: string;
+}
+
+/* Feature 3: Preparation Roadmap Interfaces */
+export interface TopicItem {
+  topic: string;
+  category: string;
+  priority: 'High' | 'Medium' | 'Low';
+  rationale: string;
+}
+
+export interface PreparationRoadmap {
+  id: number;
+  user_id: number;
+  resume_analysis_id?: number;
+  target_role: string;
+  skill_gaps: string[];
+  recommended_topics: TopicItem[];
+  action_plan: string;
+  created_at: string;
 }

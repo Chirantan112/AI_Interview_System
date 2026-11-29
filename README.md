@@ -11,7 +11,10 @@ Featuring local LLM inference via **Ollama**, an interactive rubric-based interv
 ## 🚀 Key Highlights & Architecture
 
 - **Clean SaaS UI/UX**: Inspired by Linear, Notion, and Vercel. Light and dark theme modes, smooth transitions, responsive layout across desktop, tablet, and mobile.
-- **Local AI Engine**: Powered by **Ollama** (default `qwen3:8b`) — zero external cloud costs or interview privacy leaks. Configurable via `.env` or in-app System Settings.
+- **Resume Analyzer & ATS Compatibility Scoring**: Local parsing of PDF and Word (.docx) resumes. Algorithmic and semantic scoring across 5 weighted dimensions (Skills 30%, Keywords 25%, Experience 20%, Education 10%, Formatting 15%) with side-by-side Google XYZ bullet point rewrites and missing keyword highlights.
+- **Voice-Based AI Mock Interviewer**: Interactive live voice simulation utilizing browser-native Web Speech APIs (`SpeechRecognition` / `SpeechSynthesis`) supporting English (India), Hindi (India), and Kannada (India). Probes candidate answers with dynamic follow-ups, adaptive difficulty, and evaluates across 6 competencies.
+- **Integrated Personalized Roadmap**: Unifies resume skill gaps and voice interview weaknesses into high-impact practice topics and milestones.
+- **Local AI Engine**: Powered by **Ollama** (default `qwen3:8b` / `gemma3`) — zero external cloud costs or interview privacy leaks. Configurable via `.env` or in-app System Settings.
 - **Interactive Practice Mode**: Question-by-question mock interview simulation with real-time AI evaluation across 5 metrics (Overall Score /10, Technical Accuracy, Relevance, Completeness, Clarity), actionable suggestions, and exemplary model answers.
 - **AI Study Notes**: Notion-style editor with tag filtering, category management, pinning, and 5 AI tools (*Summarize*, *Explain Concepts*, *Bullet Points*, *Generate 5 Interview Qs*, *Revision Cheat Sheet*).
 - **Accurate Analytics**: Real database metrics for score trajectories, topic breakdowns, difficulty trends, and prioritized AI action plans.

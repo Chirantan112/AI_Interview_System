@@ -5,7 +5,7 @@ import { Menu, X } from 'lucide-react';
 
 interface AppLayoutProps {
   currentPage: string;
-  onNavigate: (page: string) => void;
+  onNavigate: (page: string, state?: any) => void;
   children: React.ReactNode;
 }
 
@@ -20,6 +20,20 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
     onNavigate(page);
     setMobileMenuOpen(false);
   };
+
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard' },
+    { id: 'resume', label: 'Resume & ATS (New)' },
+    { id: 'voice', label: 'Voice Mock Interview' },
+    { id: 'practice', label: 'Interview Practice' },
+    { id: 'roadmap', label: 'Preparation Roadmap' },
+    { id: 'generator', label: 'Question Generator' },
+    { id: 'bank', label: 'Question Bank' },
+    { id: 'notes', label: 'AI Study Notes' },
+    { id: 'progress', label: 'Progress & Analytics' },
+    { id: 'role', label: 'Job Role & Level' },
+    { id: 'settings', label: 'Settings & AI Model' },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -40,16 +54,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1">
-          {[
-            { id: 'dashboard', label: 'Dashboard' },
-            { id: 'practice', label: 'Interview Practice' },
-            { id: 'generator', label: 'Question Generator' },
-            { id: 'bank', label: 'Question Bank' },
-            { id: 'notes', label: 'AI Study Notes' },
-            { id: 'progress', label: 'Progress & Analytics' },
-            { id: 'role', label: 'Job Role & Level' },
-            { id: 'settings', label: 'Settings & AI Model' },
-          ].map((item) => (
+          {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => handleMobileNavigate(item.id)}

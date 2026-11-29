@@ -8,6 +8,9 @@ from app.api.notes import router as notes_router
 from app.api.progress import router as progress_router
 from app.api.bookmarks import router as bookmarks_router
 from app.api.system import router as system_router
+from app.api.resumes import router as resumes_router
+from app.api.voice import router as voice_router
+from app.api.roadmap import router as roadmap_router
 
 api_router = APIRouter()
 api_router.include_router(auth_router)
@@ -19,3 +22,6 @@ api_router.include_router(notes_router)
 api_router.include_router(progress_router)
 api_router.include_router(bookmarks_router)
 api_router.include_router(system_router)
+api_router.include_router(resumes_router)
+api_router.include_router(voice_router)
+api_router.include_router(roadmap_router)

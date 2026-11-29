@@ -14,6 +14,17 @@ from app.schemas.progress import (
     DifficultyPerformance, Recommendation
 )
 from app.schemas.ai import OllamaStatus, ModelConfigRequest
+from app.schemas.resume import (
+    CategoryScores, ImprovedBullet, ResumeAnalyzeRequest,
+    ResumeAnalysisOut, ResumeOut
+)
+from app.schemas.voice import (
+    VoiceStartRequest, VoiceTurnRequest, VoiceTurnResponse,
+    VoiceTranscriptOut, VoiceEvaluationOut, VoiceInterviewOut
+)
+from app.schemas.roadmap import (
+    TopicItem, PreparationRoadmapOut, GenerateRoadmapRequest
+)
 
 __all__ = [
     "LoginRequest", "RegisterRequest", "Token", "TokenPayload",
@@ -25,5 +36,10 @@ __all__ = [
     "NoteCreate", "NoteUpdate", "NoteOut", "NoteGenerateRequest", "NoteActionRequest",
     "DashboardStats", "ProgressOverview", "TopicPerformance",
     "DifficultyPerformance", "Recommendation",
-    "OllamaStatus", "ModelConfigRequest"
+    "OllamaStatus", "ModelConfigRequest",
+    "CategoryScores", "ImprovedBullet", "ResumeAnalyzeRequest",
+    "ResumeAnalysisOut", "ResumeOut",
+    "VoiceStartRequest", "VoiceTurnRequest", "VoiceTurnResponse",
+    "VoiceTranscriptOut", "VoiceEvaluationOut", "VoiceInterviewOut",
+    "TopicItem", "PreparationRoadmapOut", "GenerateRoadmapRequest"
 ]

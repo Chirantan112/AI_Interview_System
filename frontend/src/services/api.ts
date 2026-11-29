@@ -2,7 +2,8 @@ import axios from 'axios';
 import {
   User, UserPreference, Question, GeneratedQuestionItem,
   PracticeSession, Answer, Note, DashboardStats,
-  ProgressOverview, OllamaStatus
+  ProgressOverview, OllamaStatus, Resume, ResumeAnalysis,
+  VoiceInterview, VoiceTurnResponse, PreparationRoadmap
 } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
@@ -101,6 +102,42 @@ export const bookmarkApi = {
   add: (question_id: number) => api.post('/bookmarks', { question_id }),
   remove: (question_id: number) => api.delete(`/bookmarks/${question_id}`),
   getAll: () => api.get<Question[]>('/bookmarks'),
+};
+
+export const resumeApi = {
+  upload: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post<Resume>('/resumes/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+  analyze: (id: number, data: { target_role: string; job_description: string; target_company?: string; weights?: Record<string, number> }) =>
+    api.post<ResumeAnalysis>(`/resumes/${id}/analyze`, data),
+  getAll: () => api.get<Resume[]>('/resumes'),
+  getById: (id: number) => api.get<Resume>(`/resumes/${id}`),
+  getAnalyses: (id: number) => api.get<ResumeAnalysis[]>(`/resumes/${id}/analyses`),
+  delete: (id: number) => api.delete(`/resumes/${id}`),
+};
+
+export const voiceApi = {
+  start: (data: { job_role: string; target_company?: string; interview_category: string; difficulty: string; duration_minutes: number; language: string }) =>
+    api.post<VoiceInterview>('/voice/start', data),
+  sendTurn: (id: number, data: { candidate_speech: string; question_index: number }) =>
+    api.post<VoiceTurnResponse>(`/voice/${id}/turn`, data),
+  complete: (id: number) =>
+    api.post<VoiceInterview>(`/voice/${id}/complete`),
+  getHistory: () =>
+    api.get<VoiceInterview[]>('/voice/history'),
+  getById: (id: number) =>
+    api.get<VoiceInterview>(`/voice/${id}`),
+};
+
+export const roadmapApi = {
+  getLatest: () =>
+    api.get<PreparationRoadmap>('/roadmap'),
+  generate: (data: { resume_id?: number; target_role?: string }) =>
+    api.post<PreparationRoadmap>('/roadmap/generate', data),
 };
 
 export const systemApi = {

@@ -99,19 +99,25 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         {/* Quick Actions */}
         <div className="flex flex-wrap items-center gap-2.5">
           <button
-            onClick={() => onNavigate('practice')}
+            onClick={() => onNavigate('resume')}
+            className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow-md transition flex items-center gap-2"
+          >
+            <Sparkles className="w-4 h-4 text-purple-200" />
+            <span>Analyze Resume</span>
+          </button>
+          <button
+            onClick={() => onNavigate('voice')}
             className="px-4 py-2.5 rounded-xl bg-white text-indigo-950 hover:bg-indigo-50 font-semibold text-sm shadow-md transition flex items-center gap-2 group"
           >
             <PlaySquare className="w-4 h-4 text-indigo-600" />
-            <span>Start Practice</span>
+            <span>Voice Mock</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </button>
           <button
-            onClick={() => onNavigate('generator')}
-            className="px-4 py-2.5 rounded-xl bg-indigo-700/60 hover:bg-indigo-700 text-white border border-indigo-500/40 font-semibold text-sm transition flex items-center gap-2"
+            onClick={() => onNavigate('practice')}
+            className="px-4 py-2.5 rounded-xl bg-indigo-800/80 hover:bg-indigo-700 text-white border border-indigo-500/40 font-semibold text-sm transition flex items-center gap-2"
           >
-            <Sparkles className="w-4 h-4 text-indigo-300" />
-            <span>Generate Qs</span>
+            <span>Q&A Practice</span>
           </button>
         </div>
       </div>

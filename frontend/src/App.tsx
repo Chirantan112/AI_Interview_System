@@ -13,11 +13,20 @@ import { NotesPage } from './pages/NotesPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { QuestionBankPage } from './pages/QuestionBankPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ResumeAnalyzerPage } from './pages/ResumeAnalyzerPage';
+import { VoiceInterviewPage } from './pages/VoiceInterviewPage';
+import { RoadmapPage } from './pages/RoadmapPage';
 import { Loader2 } from 'lucide-react';
 
 const MainNavigator: React.FC = () => {
   const { user, loading } = useAuth();
   const [currentPage, setCurrentPage] = useState<string>('landing');
+  const [pageState, setPageState] = useState<any>(null);
+
+  const handleNavigate = (page: string, state?: any) => {
+    setPageState(state || null);
+    setCurrentPage(page);
+  };
 
   if (loading) {
     return (
@@ -35,14 +44,14 @@ const MainNavigator: React.FC = () => {
 
   // If unauthenticated and trying to access an internal page, redirect to login
   if (!user && !isAuthPage) {
-    return <LoginPage onNavigate={setCurrentPage} />;
+    return <LoginPage onNavigate={handleNavigate} />;
   }
 
   // Public unauthenticated pages
   if (!user) {
-    if (currentPage === 'login') return <LoginPage onNavigate={setCurrentPage} />;
-    if (currentPage === 'register') return <RegisterPage onNavigate={setCurrentPage} />;
-    return <LandingPage onNavigate={setCurrentPage} />;
+    if (currentPage === 'login') return <LoginPage onNavigate={handleNavigate} />;
+    if (currentPage === 'register') return <RegisterPage onNavigate={handleNavigate} />;
+    return <LandingPage onNavigate={handleNavigate} />;
   }
 
   // If user is authenticated and lands on auth page, redirect to dashboard
@@ -54,28 +63,34 @@ const MainNavigator: React.FC = () => {
   const renderContent = () => {
     switch (activeView) {
       case 'dashboard':
-        return <DashboardPage onNavigate={setCurrentPage} />;
+        return <DashboardPage onNavigate={handleNavigate} />;
+      case 'resume':
+        return <ResumeAnalyzerPage onNavigate={handleNavigate} />;
+      case 'voice':
+        return <VoiceInterviewPage onNavigate={handleNavigate} />;
+      case 'roadmap':
+        return <RoadmapPage onNavigate={handleNavigate} />;
       case 'role':
-        return <RoleSelectionPage onNavigate={setCurrentPage} />;
+        return <RoleSelectionPage onNavigate={handleNavigate} />;
       case 'generator':
-        return <QuestionGeneratorPage onNavigate={setCurrentPage} />;
+        return <QuestionGeneratorPage onNavigate={handleNavigate} />;
       case 'practice':
-        return <PracticePage onNavigate={setCurrentPage} />;
+        return <PracticePage onNavigate={handleNavigate} />;
       case 'notes':
-        return <NotesPage onNavigate={setCurrentPage} />;
+        return <NotesPage onNavigate={handleNavigate} />;
       case 'progress':
-        return <ProgressPage onNavigate={setCurrentPage} />;
+        return <ProgressPage onNavigate={handleNavigate} />;
       case 'bank':
-        return <QuestionBankPage onNavigate={setCurrentPage} />;
+        return <QuestionBankPage onNavigate={handleNavigate} />;
       case 'settings':
-        return <SettingsPage onNavigate={setCurrentPage} />;
+        return <SettingsPage onNavigate={handleNavigate} />;
       default:
-        return <DashboardPage onNavigate={setCurrentPage} />;
+        return <DashboardPage onNavigate={handleNavigate} />;
     }
   };
 
   return (
-    <AppLayout currentPage={activeView} onNavigate={setCurrentPage}>
+    <AppLayout currentPage={activeView} onNavigate={handleNavigate}>
       {renderContent()}
     </AppLayout>
   );

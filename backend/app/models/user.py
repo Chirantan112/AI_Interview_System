@@ -19,3 +19,7 @@ class User(Base):
     answers = relationship("Answer", back_populates="user", cascade="all, delete-orphan")
     notes = relationship("Note", back_populates="user", cascade="all, delete-orphan")
     bookmarks = relationship("Bookmark", back_populates="user", cascade="all, delete-orphan")
+    resumes = relationship("Resume", back_populates="user", cascade="all, delete-orphan")
+    resume_analyses = relationship("ResumeAnalysis", back_populates="user", cascade="all, delete-orphan")
+    voice_interviews = relationship("VoiceInterview", back_populates="user", cascade="all, delete-orphan")
+    roadmaps = relationship("PreparationRoadmap", back_populates="user", cascade="all, delete-orphan")

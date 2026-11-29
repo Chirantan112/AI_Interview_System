@@ -9,8 +9,9 @@ import {
   Briefcase,
   Settings,
   Cpu,
-  CheckCircle2,
-  AlertCircle
+  FileCheck,
+  Volume2,
+  Map
 } from 'lucide-react';
 import { systemApi } from '../../services/api';
 import { OllamaStatus } from '../../types';
@@ -26,12 +27,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => 
   useEffect(() => {
     systemApi.getStatus()
       .then(res => setOllamaStatus(res.data))
-      .catch(() => setOllamaStatus({ is_connected: false, base_url: '', active_model: 'qwen3:8b', available_models: [] }));
+      .catch(() => setOllamaStatus({ is_connected: false, base_url: '', active_model: 'gemma3:latest', available_models: [] }));
   }, [currentPage]);
 
   const navigationItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'practice', label: 'Interview Practice', icon: PlaySquare, badge: 'Core' },
+    { id: 'resume', label: 'Resume & ATS', icon: FileCheck, badge: 'New' },
+    { id: 'voice', label: 'Voice Mock Interview', icon: Volume2, badge: 'Voice' },
+    { id: 'practice', label: 'Interview Practice', icon: PlaySquare },
+    { id: 'roadmap', label: 'Prep Roadmap', icon: Map, badge: 'AI' },
     { id: 'generator', label: 'Question Generator', icon: Sparkles },
     { id: 'bank', label: 'Question Bank', icon: BookOpen },
     { id: 'notes', label: 'AI Study Notes', icon: FileText },
@@ -65,7 +69,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => 
                   <span>{item.label}</span>
                 </div>
                 {item.badge && (
-                  <span className="px-1.5 py-0.5 text-[10px] uppercase font-bold rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">
+                  <span className={`px-1.5 py-0.5 text-[10px] uppercase font-bold rounded-md ${
+                    item.badge === 'Voice'
+                      ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300'
+                      : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300'
+                  }`}>
                     {item.badge}
                   </span>
                 )}
@@ -95,13 +103,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => 
           )}
         </div>
         <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
-          Model: {ollamaStatus?.active_model || 'qwen3:8b'}
+          Model: {ollamaStatus?.active_model || 'gemma3:latest'}
         </div>
-        {!ollamaStatus?.is_connected && (
-          <p className="text-[10px] text-slate-400 mt-1 leading-tight">
-            Start Ollama (`ollama serve`) to enable local generation.
-          </p>
-        )}
       </div>
     </aside>
   );

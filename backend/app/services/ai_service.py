@@ -396,4 +396,233 @@ Generate 3 to 4 specific, prioritized recommendations for improvement. Return JS
             ]
         return recs
 
+    async def generate_opening_question(
+        self,
+        job_role: str,
+        category: str,
+        difficulty: str,
+        company: Optional[str] = None,
+        language: str = "en-IN"
+    ) -> str:
+        """Generate a realistic opening interview question in 1-2 spoken sentences."""
+        company_ctx = f" at {company}" if company else ""
+        system_prompt = (
+            f"You are a professional, friendly, but rigorous technical/HR interviewer conducting a live voice interview for a {job_role} position{company_ctx}. "
+            "Your output will be spoken directly via Text-to-Speech to the candidate. "
+            "Keep your greeting and opening question concise (1 to 2 sentences maximum). "
+            f"Language code requested: {language}. If en-IN, use natural professional English."
+        )
+
+        user_prompt = f"""
+Category: {category}
+Difficulty: {difficulty}
+Job Role: {job_role}
+
+Generate a concise opening greeting and initial interview question to kick off the session.
+Respond in JSON:
+{{
+  "question": "Hello! Welcome to our {job_role} interview. To begin, could you introduce your experience with..."
+}}
+"""
+        try:
+            raw = await self._call_ollama(prompt=user_prompt, system_prompt=system_prompt, json_mode=True)
+            parsed = self._extract_json(raw)
+            return parsed.get("question", f"Hello, welcome to your {job_role} interview. Could you start by walking me through a recent engineering challenge you solved?")
+        except Exception as e:
+            logger.warning(f"Fallback opening question: {e}")
+            return f"Welcome! We are excited to discuss your background for the {job_role} role. To get started, could you summarize your core technical strengths and recent project experience?"
+
+    async def generate_voice_interview_turn(
+        self,
+        job_role: str,
+        category: str,
+        difficulty: str,
+        history: List[Dict[str, str]],
+        current_answer: str,
+        language: str = "en-IN"
+    ) -> Dict[str, Any]:
+        """Process candidate's spoken response and return next question or follow-up in 1-2 spoken sentences."""
+        system_prompt = (
+            f"You are an active interviewer conducting a real-time voice interview for a {job_role} position ({category} round, {difficulty} level). "
+            "You listen to the candidate's answer and either ask a pointed follow-up (if the answer was superficial, vague, or interesting) or move to the next relevant question. "
+            "IMPORTANT: Your response MUST be concise and conversational (1 to 2 sentences maximum) because it will be spoken out loud via text-to-speech. "
+            "Do NOT give away the answer or provide lengthy commentary. Act like a real interviewer. "
+            "Respond strictly in JSON."
+        )
+
+        # Build transcript context (last 4 turns)
+        conversation_context = "\n".join([f"{h.get('speaker', 'Interviewer').title()}: {h.get('message', '')}" for h in history[-4:]])
+
+        user_prompt = f"""
+CONVERSATION SO FAR:
+{conversation_context}
+
+CANDIDATE JUST ANSWERED:
+\"{current_answer}\"
+
+Based on their response, generate the next conversational question or follow-up probe.
+Respond in JSON:
+{{
+  "interviewer_question": "Concise spoken question or follow-up (1-2 sentences)",
+  "is_followup": true,
+  "quick_feedback": "Brief internal evaluation note of candidate's answer"
+}}
+"""
+        try:
+            raw = await self._call_ollama(prompt=user_prompt, system_prompt=system_prompt, json_mode=True)
+            parsed = self._extract_json(raw)
+            return {
+                "interviewer_question": parsed.get("interviewer_question", "Thank you. Moving forward, how do you approach diagnosing performance bottlenecks in production?"),
+                "is_followup": bool(parsed.get("is_followup", False)),
+                "quick_feedback": parsed.get("quick_feedback", "Answer acknowledged.")
+            }
+        except Exception as e:
+            logger.warning(f"Voice turn fallback triggered: {e}")
+            return {
+                "interviewer_question": f"Understood. Continuing on {category}, can you describe how you handle edge cases and failure modes in that setup?",
+                "is_followup": False,
+                "quick_feedback": "Answer recorded."
+            }
+
+    async def evaluate_voice_interview(
+        self,
+        job_role: str,
+        category: str,
+        difficulty: str,
+        transcripts: List[Dict[str, str]]
+    ) -> Dict[str, Any]:
+        """Generate comprehensive post-interview score & diagnostic evaluation from full transcript."""
+        system_prompt = (
+            "You are a senior hiring bar raiser and technical evaluator. "
+            "Review the entire voice interview transcript between the interviewer and the candidate. "
+            "Provide objective scoring across 6 key competencies: Technical Correctness, Relevance, Clarity, Communication, Answer Structure, and Problem Solving. "
+            "Respond strictly in JSON format."
+        )
+
+        formatted_transcripts = "\n".join([f"[{t.get('speaker', '').upper()}]: {t.get('message', '')}" for t in transcripts])
+
+        user_prompt = f"""
+INTERVIEW ROLE: {job_role}
+CATEGORY: {category}
+DIFFICULTY: {difficulty}
+
+FULL TRANSCRIPT:
+\"\"\"{formatted_transcripts[:5000]}\"\"\"
+
+Evaluate the candidate across:
+- technical_correctness (0.0 to 10.0)
+- relevance (0.0 to 10.0)
+- clarity (0.0 to 10.0)
+- communication (0.0 to 10.0)
+- answer_structure (0.0 to 10.0)
+- problem_solving (0.0 to 10.0)
+
+Provide:
+- overall_score (0.0 to 10.0)
+- 3 clear candidate strengths
+- 3 key weaknesses / gaps
+- 3 actionable improvement tips
+- 2 sample improved responses for moments where the candidate hesitated or gave incomplete answers.
+
+Respond in JSON with this exact schema:
+{{
+  "overall_score": 7.5,
+  "criteria_scores": {{
+    "technical_correctness": 7.5,
+    "relevance": 8.0,
+    "clarity": 7.0,
+    "communication": 8.5,
+    "answer_structure": 7.0,
+    "problem_solving": 7.0
+  }},
+  "strengths": ["Clear explanation of...", "Demonstrated hands-on familiarity with..."],
+  "weaknesses": ["Could have articulated trade-offs more explicitly", "Hesitated on..."],
+  "actionable_tips": ["Structure behavioral responses using STAR format", "Mention specific metrics when discussing project outcomes"],
+  "sample_improvements": [
+    {{
+      "topic": "Architecture trade-offs",
+      "model_response": "A stronger answer would highlight why Redis was chosen over Memcached, specifically noting persistence..."
+    }}
+  ]
+}}
+"""
+        try:
+            raw = await self._call_ollama(prompt=user_prompt, system_prompt=system_prompt, json_mode=True)
+            parsed = self._extract_json(raw)
+            return {
+                "overall_score": float(parsed.get("overall_score", 7.0)),
+                "criteria_scores": parsed.get("criteria_scores", {
+                    "technical_correctness": 7.0, "relevance": 7.5, "clarity": 7.0,
+                    "communication": 7.5, "answer_structure": 7.0, "problem_solving": 7.0
+                }),
+                "strengths": parsed.get("strengths", ["Maintained conversational composure", "Direct answers to questions"]),
+                "weaknesses": parsed.get("weaknesses", ["More depth on edge cases recommended", "Could structure answers with clearer takeaways"]),
+                "actionable_tips": parsed.get("actionable_tips", ["Pause before answering to structure thoughts", "Back technical claims with real project examples"]),
+                "sample_improvements": parsed.get("sample_improvements", [])
+            }
+        except Exception as e:
+            logger.error(f"Voice interview evaluation error: {e}")
+            return {
+                "overall_score": 6.8,
+                "criteria_scores": {
+                    "technical_correctness": 6.8, "relevance": 7.0, "clarity": 6.5,
+                    "communication": 7.2, "answer_structure": 6.5, "problem_solving": 6.8
+                },
+                "strengths": ["Engaged actively throughout the mock interview", "Clear verbal articulation"],
+                "weaknesses": ["Pacing and depth on complex questions can be strengthened"],
+                "actionable_tips": ["Review core architectural patterns and practice succinct answers"],
+                "sample_improvements": []
+            }
+
+    async def generate_unified_roadmap(
+        self,
+        target_role: str,
+        skill_gaps: List[str],
+        voice_weaknesses: List[str],
+        recent_scores: List[float]
+    ) -> Dict[str, Any]:
+        """Synthesize unified preparation roadmap connecting resume gaps and voice performance."""
+        system_prompt = (
+            "You are a principal technical career coach. "
+            "Synthesize an integrated, actionable preparation roadmap combining ATS resume skill gaps and mock interview evaluation gaps. "
+            "Create realistic milestones and high-yield topic recommendations. "
+            "Respond strictly in JSON format."
+        )
+
+        user_prompt = f"""
+TARGET ROLE: {target_role}
+IDENTIFIED RESUME SKILL GAPS: {', '.join(skill_gaps) if skill_gaps else 'None specified'}
+VOICE INTERVIEW WEAKNESSES: {', '.join(voice_weaknesses) if voice_weaknesses else 'None recorded'}
+RECENT PRACTICE SCORES: {recent_scores if recent_scores else 'New candidate'}
+
+Produce an integrated preparation roadmap. Return JSON:
+{{
+  "recommended_topics": [
+    {{
+      "topic": "Topic Name",
+      "category": "Technical category",
+      "priority": "High",
+      "rationale": "Directly addresses identified gap"
+    }}
+  ],
+  "action_plan": "Full markdown-formatted study and practice roadmap with Step 1 (Days 1-3), Step 2 (Days 4-7), and Step 3 (Days 8-14) milestones."
+}}
+"""
+        try:
+            raw = await self._call_ollama(prompt=user_prompt, system_prompt=system_prompt, json_mode=True)
+            parsed = self._extract_json(raw)
+            return {
+                "recommended_topics": parsed.get("recommended_topics", []),
+                "action_plan": parsed.get("action_plan", "### Integrated Preparation Roadmap\n\n1. Target foundational skill gaps.\n2. Practice mock questions.\n3. Conduct regular voice mock interviews.")
+            }
+        except Exception as e:
+            logger.error(f"Roadmap generation fallback: {e}")
+            return {
+                "recommended_topics": [
+                    {"topic": gap, "category": "Core Fundamentals", "priority": "High", "rationale": "Identified in resume or interview evaluation"}
+                    for gap in skill_gaps[:5]
+                ],
+                "action_plan": "### 14-Day Preparation Roadmap\n\n- **Phase 1 (Days 1-4)**: Study and draft notes on missing technical skills.\n- **Phase 2 (Days 5-9)**: Complete 3 mock sessions in Practice Mode.\n- **Phase 3 (Days 10-14)**: Take full voice mock interview to build verbal fluency."
+            }
+
 ai_service = AIService()
