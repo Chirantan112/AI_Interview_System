@@ -16,6 +16,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { ResumeAnalyzerPage } from './pages/ResumeAnalyzerPage';
 import { VoiceInterviewPage } from './pages/VoiceInterviewPage';
 import { RoadmapPage } from './pages/RoadmapPage';
+import { DSAQuestionBankPage } from './pages/DSAQuestionBankPage';
 import { Loader2 } from 'lucide-react';
 
 const MainNavigator: React.FC = () => {
@@ -70,6 +71,8 @@ const MainNavigator: React.FC = () => {
         return <VoiceInterviewPage onNavigate={handleNavigate} />;
       case 'roadmap':
         return <RoadmapPage onNavigate={handleNavigate} />;
+      case 'dsa':
+        return <DSAQuestionBankPage onNavigate={handleNavigate} />;
       case 'role':
         return <RoleSelectionPage onNavigate={handleNavigate} />;
       case 'generator':

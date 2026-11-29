@@ -23,6 +23,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard' },
+    { id: 'dsa', label: 'Company DSA Bank (FAANG)' },
     { id: 'resume', label: 'Resume & ATS (New)' },
     { id: 'voice', label: 'Voice Mock Interview' },
     { id: 'practice', label: 'Interview Practice' },

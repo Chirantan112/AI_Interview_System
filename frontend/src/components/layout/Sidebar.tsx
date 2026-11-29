@@ -11,7 +11,8 @@ import {
   Cpu,
   FileCheck,
   Volume2,
-  Map
+  Map,
+  Building2
 } from 'lucide-react';
 import { systemApi } from '../../services/api';
 import { OllamaStatus } from '../../types';
@@ -32,6 +33,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => 
 
   const navigationItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'dsa', label: 'Company DSA Bank', icon: Building2, badge: 'FAANG' },
     { id: 'resume', label: 'Resume & ATS', icon: FileCheck, badge: 'New' },
     { id: 'voice', label: 'Voice Mock Interview', icon: Volume2, badge: 'Voice' },
     { id: 'practice', label: 'Interview Practice', icon: PlaySquare },

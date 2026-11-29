@@ -3,7 +3,8 @@ import {
   User, UserPreference, Question, GeneratedQuestionItem,
   PracticeSession, Answer, Note, DashboardStats,
   ProgressOverview, OllamaStatus, Resume, ResumeAnalysis,
-  VoiceInterview, VoiceTurnResponse, PreparationRoadmap
+  VoiceInterview, VoiceTurnResponse, PreparationRoadmap,
+  DSACompany, DSAQuestion, DSAQuestionListResponse, DSAHintResponse, DSAAnalyzeResponse
 } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
@@ -144,6 +145,40 @@ export const systemApi = {
   getStatus: () => api.get<OllamaStatus>('/system/status'),
   updateModel: (data: { model: string; base_url?: string }) =>
     api.post<OllamaStatus>('/system/model', data),
+};
+
+export const dsaApi = {
+  getTopics: () => api.get<string[]>('/dsa/topics'),
+  getCompanies: () => api.get<DSACompany[]>('/dsa/companies'),
+  getCompanySummary: (id: number) => api.get<any>(`/dsa/companies/${id}/summary`),
+  getQuestions: (params: {
+    company_id?: number;
+    topic?: string;
+    difficulty?: string;
+    status_filter?: string;
+    bookmarked_only?: boolean;
+    source_type?: string;
+    search?: string;
+    sort_by?: string;
+    page?: number;
+    page_size?: number;
+  }) => api.get<DSAQuestionListResponse>('/dsa/questions', { params }),
+  getQuestionDetail: (id: number) => api.get<DSAQuestion>(`/dsa/questions/${id}`),
+  updateProgress: (id: number, data: { status: string; user_notes?: string; user_code?: string }) =>
+    api.post<{ message: string; status: string; attempts: number }>(`/dsa/questions/${id}/progress`, data),
+  toggleBookmark: (id: number) => api.post<{ bookmarked: boolean }>(`/dsa/questions/${id}/bookmark`),
+  generateQuestion: (data: {
+    company_name: string;
+    topic: string;
+    difficulty?: string;
+    experience_level?: string;
+    focus_area?: string;
+  }) => api.post<DSAQuestion>('/dsa/ai/generate', data),
+  getHint: (data: { question_id: number; hint_level: number; candidate_thoughts?: string }) =>
+    api.post<DSAHintResponse>('/dsa/ai/hint', data),
+  analyzeSolution: (data: { question_id: number; code_or_approach: string; language?: string }) =>
+    api.post<DSAAnalyzeResponse>('/dsa/ai/analyze-solution', data),
+  importDataset: () => api.post<any>('/dsa/admin/import'),
 };
 
 export default api;

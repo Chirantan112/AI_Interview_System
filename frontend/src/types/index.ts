@@ -295,3 +295,95 @@ export interface PreparationRoadmap {
   action_plan: string;
   created_at: string;
 }
+
+/* Feature 4: Company-Wise DSA Question Bank Interfaces */
+export interface DSACompany {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string;
+  logo_url?: string;
+  color?: string;
+  created_at: string;
+  total_questions: number;
+  solved_questions: number;
+  easy_count: number;
+  medium_count: number;
+  hard_count: number;
+}
+
+export interface DSAQuestionCompanyRef {
+  id: number;
+  name: string;
+  slug: string;
+  frequency_weight: number;
+}
+
+export interface DSAExample {
+  input: string;
+  output: string;
+  explanation?: string;
+}
+
+export interface DSAQuestion {
+  id: number;
+  title: string;
+  slug: string;
+  description: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  topic: string;
+  constraints?: string;
+  examples?: string;
+  expected_approach?: string;
+  solution?: string;
+  time_complexity?: string;
+  space_complexity?: string;
+  source_type: 'dataset' | 'ai_generated' | string;
+  source_url?: string;
+  tags?: string;
+  interview_frequency: number;
+  created_at: string;
+  updated_at: string;
+  companies: DSAQuestionCompanyRef[];
+  status: 'unsolved' | 'attempted' | 'solved';
+  is_bookmarked: boolean;
+  attempts_count: number;
+  user_notes?: string;
+  user_code?: string;
+}
+
+export interface DSAQuestionListResponse {
+  questions: DSAQuestion[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  stats: {
+    total_bank_questions: number;
+    user_solved_count: number;
+    easy_count: number;
+    medium_count: number;
+    hard_count: number;
+    filter_matched_count: number;
+  };
+}
+
+export interface DSAHintResponse {
+  question_id: number;
+  hint_level: number;
+  title: string;
+  hint: string;
+  key_takeaway: string;
+}
+
+export interface DSAAnalyzeResponse {
+  question_id: number;
+  is_optimal: boolean;
+  estimated_time_complexity: string;
+  estimated_space_complexity: string;
+  correctness_feedback: string;
+  edge_cases_identified: string[];
+  optimization_suggestions: string[];
+  refined_code_or_approach?: string;
+}
+

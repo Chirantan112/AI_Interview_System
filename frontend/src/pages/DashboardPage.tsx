@@ -17,7 +17,8 @@ import {
   Briefcase,
   Layers,
   ChevronRight,
-  Loader2
+  Loader2,
+  Building2
 } from 'lucide-react';
 
 interface DashboardPageProps {
@@ -98,6 +99,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
         {/* Quick Actions */}
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => onNavigate('dsa')}
+            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md transition flex items-center gap-2 group"
+          >
+            <Building2 className="w-4 h-4 text-blue-200" />
+            <span>Company DSA Bank</span>
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </button>
           <button
             onClick={() => onNavigate('resume')}
             className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow-md transition flex items-center gap-2"

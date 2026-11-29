@@ -7,6 +7,14 @@ from app.models.bookmark import Bookmark
 from app.models.resume import Resume, ResumeAnalysis
 from app.models.voice import VoiceInterview, VoiceTranscript
 from app.models.roadmap import PreparationRoadmap
+from app.models.dsa import (
+    Company,
+    DSAQuestion,
+    DSAQuestionCompany,
+    DSAQuestionProgress,
+    DSAQuestionBookmark,
+    DSAQuestionSource,
+)
 
 __all__ = [
     "User",
@@ -21,4 +29,10 @@ __all__ = [
     "VoiceInterview",
     "VoiceTranscript",
     "PreparationRoadmap",
+    "Company",
+    "DSAQuestion",
+    "DSAQuestionCompany",
+    "DSAQuestionProgress",
+    "DSAQuestionBookmark",
+    "DSAQuestionSource",
 ]

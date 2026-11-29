@@ -11,6 +11,7 @@ from app.api.system import router as system_router
 from app.api.resumes import router as resumes_router
 from app.api.voice import router as voice_router
 from app.api.roadmap import router as roadmap_router
+from app.api.dsa import router as dsa_router
 
 api_router = APIRouter()
 api_router.include_router(auth_router)
@@ -25,3 +26,4 @@ api_router.include_router(system_router)
 api_router.include_router(resumes_router)
 api_router.include_router(voice_router)
 api_router.include_router(roadmap_router)
+api_router.include_router(dsa_router)
