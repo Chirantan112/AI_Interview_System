@@ -19,8 +19,12 @@ def add_bookmark(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    question = db.query(Question).filter(Question.id == req.question_id).first()
+    question = db.query(Question).filter(
+        Question.id == req.question_id,
+        Question.user_id == current_user.id
+    ).first()
     if not question:
+        # Do not reveal whether another user's question exists.
         raise HTTPException(status_code=404, detail="Question not found")
 
     existing = db.query(Bookmark).filter(
