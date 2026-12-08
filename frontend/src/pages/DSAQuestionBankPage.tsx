@@ -33,6 +33,39 @@ import {
   ArrowUpDown,
 } from 'lucide-react';
 
+
+const SUPPORTED_LANGUAGES = [
+  'Python',
+  'C++',
+  'Java',
+  'JavaScript',
+  'TypeScript',
+  'C',
+  'C#',
+  'Go',
+  'Rust',
+  'Kotlin',
+] as const;
+
+type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+const getStarterCode = (title: string, language: SupportedLanguage): string => {
+  const comment = `// Practice your solution for: ${title}`;
+  const templates: Record<SupportedLanguage, string> = {
+    Python: `# Practice your solution for: ${title}\n\ndef solution():\n    pass\n`,
+    'C++': `// Practice your solution for: ${title}\n#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    // Add your function here\n};\n`,
+    Java: `// Practice your solution for: ${title}\nclass Solution {\n    // Add your method here\n}\n`,
+    JavaScript: `${comment}\n\nfunction solution() {\n  // Write your code here\n}\n`,
+    TypeScript: `${comment}\n\nfunction solution(): void {\n  // Write your code here\n}\n`,
+    C: `// Practice your solution for: ${title}\n#include <stdio.h>\n\nint main(void) {\n    // Write your code here\n    return 0;\n}\n`,
+    'C#': `// Practice your solution for: ${title}\nusing System;\n\npublic class Solution {\n    // Add your method here\n}\n`,
+    Go: `// Practice your solution for: ${title}\npackage main\n\nfunc solution() {\n    // Write your code here\n}\n`,
+    Rust: `// Practice your solution for: ${title}\nfn solution() {\n    // Write your code here\n}\n\nfn main() {\n    solution();\n}\n`,
+    Kotlin: `// Practice your solution for: ${title}\nclass Solution {\n    // Add your function here\n}\n`,
+  };
+  return templates[language];
+};
+
 interface Props {
   onNavigate?: (page: string) => void;
 }
@@ -62,6 +95,7 @@ export const DSAQuestionBankPage: React.FC<Props> = ({ onNavigate }) => {
   const [drawerTab, setDrawerTab] = useState<'problem' | 'hints' | 'solution' | 'mycode'>('problem');
   const [userNotes, setUserNotes] = useState<string>('');
   const [userCode, setUserCode] = useState<string>('');
+  const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>('Python');
   const [notesSaving, setNotesSaving] = useState<boolean>(false);
   const [notesSavedSuccess, setNotesSavedSuccess] = useState<boolean>(false);
 
@@ -188,7 +222,8 @@ export const DSAQuestionBankPage: React.FC<Props> = ({ onNavigate }) => {
     setActiveQuestion(q);
     setDrawerTab('problem');
     setUserNotes(q.user_notes || '');
-    setUserCode(q.user_code || (q.solution ? `# Practice your solution for: ${q.title}\n\ndef solution():\n    pass\n` : ''));
+    setSelectedLanguage('Python');
+    setUserCode(q.user_code || (q.solution ? getStarterCode(q.title, 'Python') : ''));
     setHints({});
     setCandidateThoughts('');
     setAnalysisResult(null);
@@ -247,7 +282,7 @@ export const DSAQuestionBankPage: React.FC<Props> = ({ onNavigate }) => {
       const res = await dsaApi.analyzeSolution({
         question_id: activeQuestion.id,
         code_or_approach: userCode,
-        language: 'python',
+        language: selectedLanguage.toLowerCase(),
       });
       setAnalysisResult(res.data);
     } catch (err) {
@@ -1118,13 +1153,32 @@ export const DSAQuestionBankPage: React.FC<Props> = ({ onNavigate }) => {
                       </button>
                     </div>
 
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                      <label htmlFor="dsa-code-language" className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Programming language
+                      </label>
+                      <select
+                        id="dsa-code-language"
+                        value={selectedLanguage}
+                        onChange={(e) => setSelectedLanguage(e.target.value as SupportedLanguage)}
+                        className="w-full sm:w-52 px-3 py-2 text-xs font-semibold bg-slate-800 text-slate-100 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        {SUPPORTED_LANGUAGES.map((language) => (
+                          <option key={language} value={language}>{language}</option>
+                        ))}
+                      </select>
+                    </div>
                     <textarea
                       value={userCode}
                       onChange={(e) => setUserCode(e.target.value)}
                       rows={12}
-                      placeholder="# Write your Python or pseudo-code solution here..."
+                      spellCheck={false}
+                      placeholder={`Write your ${selectedLanguage} solution here...`}
                       className="w-full font-mono text-xs p-4 bg-slate-900 text-slate-100 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed"
                     />
+                    <p className="mt-2 text-[11px] text-slate-500">
+                      AI Code Review will evaluate your submission as {selectedLanguage}. Code execution is not available in this editor.
+                    </p>
                   </div>
 
                   {/* AI Review Results */}
