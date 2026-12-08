@@ -93,12 +93,40 @@ async def submit_and_evaluate_answer(
     current_user: User = Depends(get_current_user)
 ):
     """Submit candidate's answer for real-time Ollama AI evaluation."""
-    question = db.query(Question).filter(Question.id == req.question_id, Question.user_id == current_user.id).first()
+    question = db.query(Question).filter(
+        Question.id == req.question_id,
+        Question.user_id == current_user.id
+    ).first()
     if not question:
         raise HTTPException(status_code=404, detail="Question not found")
 
     if not req.user_answer.strip():
         raise HTTPException(status_code=400, detail="Answer cannot be blank")
+
+    # A submitted answer must belong to an active session owned by this user.
+    if req.session_id is None:
+        raise HTTPException(status_code=400, detail="A practice session is required")
+
+    session = db.query(PracticeSession).filter(
+        PracticeSession.id == req.session_id,
+        PracticeSession.user_id == current_user.id
+    ).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Practice session not found")
+
+    if session.is_completed:
+        raise HTTPException(status_code=400, detail="This practice session is already completed")
+
+    if question.job_role != session.job_role or question.difficulty != session.difficulty:
+        raise HTTPException(status_code=400, detail="Question does not match this practice session")
+
+    already_answered = db.query(Answer).filter(
+        Answer.session_id == session.id,
+        Answer.question_id == question.id,
+        Answer.user_id == current_user.id
+    ).first()
+    if already_answered:
+        raise HTTPException(status_code=409, detail="This question has already been answered in this session")
 
     # Evaluate answer using Ollama AI service
     evaluation: AIEvaluationResult = await ai_service.evaluate_interview_answer(
