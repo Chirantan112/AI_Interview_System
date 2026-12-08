@@ -11,7 +11,10 @@ import {
   CheckCircle2,
   Terminal,
   Cpu,
-  Layers
+  Layers,
+  Building2,
+  FileCheck,
+  Volume2
 } from 'lucide-react';
 import { Navbar } from '../components/layout/Navbar';
 
@@ -45,7 +48,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
-            Master technical and HR rounds with tailored question generation, realistic real-time AI answer evaluations, Notion-style smart study notes, and data-backed analytics.
+            Prepare end to end with company-wise DSA practice, voice-based mock interviews, resume ATS analysis, tailored interview questions, AI feedback, and organized study notes.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -124,7 +127,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               {
                 icon: ShieldCheck,
                 title: 'Private & Local First',
-                desc: 'Powered by Ollama (default qwen3:8b) running locally on your hardware. Your answers and interview notes remain strictly private.',
+                desc: 'Powered by your configured local Ollama model, keeping interview evaluation on your own machine.',
+              },
+              {
+                icon: Volume2,
+                title: 'Voice AI Mock Interview',
+                desc: 'Practice spoken interviews with conversational follow-up questions, speech playback, and a detailed competency review.',
+              },
+              {
+                icon: FileCheck,
+                title: 'Resume ATS Analyzer',
+                desc: 'Compare your PDF or DOCX resume with a target job description, inspect matched and missing keywords, and improve experience bullets.',
+              },
+              {
+                icon: Building2,
+                title: 'Company-Wise DSA Practice',
+                desc: 'Explore interview-style coding questions by company, topic, and difficulty while tracking your solved and bookmarked problems.',
               },
             ].map((f, i) => {
               const Icon = f.icon;
