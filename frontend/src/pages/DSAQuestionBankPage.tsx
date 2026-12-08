@@ -1160,7 +1160,13 @@ export const DSAQuestionBankPage: React.FC<Props> = ({ onNavigate }) => {
                       <select
                         id="dsa-code-language"
                         value={selectedLanguage}
-                        onChange={(e) => setSelectedLanguage(e.target.value as SupportedLanguage)}
+                        onChange={(e) => {
+                          const nextLanguage = e.target.value as SupportedLanguage;
+                          if (activeQuestion && userCode === getStarterCode(activeQuestion.title, selectedLanguage)) {
+                            setUserCode(getStarterCode(activeQuestion.title, nextLanguage));
+                          }
+                          setSelectedLanguage(nextLanguage);
+                        }}
                         className="w-full sm:w-52 px-3 py-2 text-xs font-semibold bg-slate-800 text-slate-100 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         {SUPPORTED_LANGUAGES.map((language) => (
