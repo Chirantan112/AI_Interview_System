@@ -23,7 +23,9 @@ interface SidebarProps {
   onNavigate: (page: string) => void;
 }
 
-const navigationGroups = [
+type NavigationItem = { id: string; label: string; icon: React.ComponentType<{ className?: string }>; badge?: string };
+
+const navigationGroups: { label: string; items: NavigationItem[] }[] = [
   {
     label: 'Workspace',
     items: [
