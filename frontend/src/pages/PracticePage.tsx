@@ -96,7 +96,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
 
   const handleSubmitAnswer = async () => {
     if (!userAnswer.trim()) {
-      alert('Please write an answer before submitting for AI evaluation.');
+      setError('Please write an answer before submitting for AI evaluation.');
       return;
     }
     const currentQ = questions[currentIndex];
@@ -358,6 +358,13 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
         </button>
       </div>
 
+      {error && (
+        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Question Card */}
       {currentQ ? (
         <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
@@ -376,7 +383,15 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
           </h2>
         </div>
       ) : (
-        <div className="p-8 text-center text-slate-400">Loading question...</div>
+        <div className="p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center space-y-3">
+          <p className="text-sm text-slate-500">No questions were found for this session criteria.</p>
+          <button
+            onClick={() => setInSession(false)}
+            className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold"
+          >
+            Back to Setup
+          </button>
+        </div>
       )}
 
       {/* Answer Editor or AI Feedback */}
@@ -394,9 +409,18 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
           <textarea
             rows={8}
             value={userAnswer}
-            onChange={(e) => setUserAnswer(e.target.value)}
+            onChange={(e) => {
+              setUserAnswer(e.target.value);
+              if (error) setError(null);
+            }}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !evaluating && userAnswer.trim()) {
+                e.preventDefault();
+                handleSubmitAnswer();
+              }
+            }}
             disabled={evaluating}
-            placeholder="Structure your answer clearly. Include core concepts, real-world examples, tradeoffs, or the STAR format for behavioral questions..."
+            placeholder="Structure your answer clearly. Include core concepts, real-world examples, tradeoffs, or the STAR format for behavioral questions... (Ctrl+Enter to submit)"
             className="w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition leading-relaxed font-mono"
           />
 

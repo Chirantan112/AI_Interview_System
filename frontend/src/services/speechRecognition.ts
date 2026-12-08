@@ -10,6 +10,7 @@ export interface SpeechRecognitionCallbacks {
 class BrowserSpeechRecognitionService {
   private recognition: any = null;
   private isListening: boolean = false;
+  private intentionalStop: boolean = false;
   private currentLanguage: string = 'en-IN';
 
   constructor() {
@@ -45,6 +46,7 @@ class BrowserSpeechRecognitionService {
       this.stop();
     }
 
+    this.intentionalStop = false;
     this.currentLanguage = lang;
     this.recognition.lang = lang;
 
@@ -54,32 +56,47 @@ class BrowserSpeechRecognitionService {
     };
 
     this.recognition.onresult = (event: any) => {
+      let fullFinalTranscript = '';
       let interimTranscript = '';
-      let finalTranscript = '';
+      let hasNewFinal = false;
 
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
+      // Accumulate all results in the current recognition session so earlier sentences are never lost
+      for (let i = 0; i < event.results.length; ++i) {
         const item = event.results[i];
+        const piece = item[0]?.transcript || '';
         if (item.isFinal) {
-          finalTranscript += item[0].transcript;
+          fullFinalTranscript += piece + ' ';
+          if (i >= event.resultIndex) {
+            hasNewFinal = true;
+          }
         } else {
-          interimTranscript += item[0].transcript;
+          interimTranscript += piece;
         }
       }
 
-      const activeText = finalTranscript || interimTranscript;
-      callbacks.onResult(activeText, !!finalTranscript);
+      const combined = (fullFinalTranscript + interimTranscript).replace(/\s+/g, ' ').trim();
+      callbacks.onResult(combined, hasNewFinal);
     };
 
     this.recognition.onerror = (event: any) => {
+      // Suppress errors caused by intentional stop/abort
+      if (this.intentionalStop && (event.error === 'aborted' || event.error === 'no-speech')) {
+        this.isListening = false;
+        return;
+      }
+
       let errorMsg = 'Speech recognition error.';
-      if (event.error === 'not-allowed') {
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         errorMsg = 'Microphone permission was denied. Please allow microphone access in your browser settings.';
+      } else if (event.error === 'audio-capture') {
+        errorMsg = 'No microphone was found or it is currently in use by another app.';
       } else if (event.error === 'no-speech') {
-        errorMsg = 'No speech detected. Please speak into your microphone.';
+        errorMsg = 'No speech detected. Click the microphone again when you are ready to speak.';
       } else if (event.error === 'network') {
-        errorMsg = 'Network error during browser speech recognition. Check your connection.';
+        errorMsg = 'Network error during browser speech recognition. Check your internet connection or type your answer below.';
       } else if (event.error === 'aborted') {
-        errorMsg = 'Speech recognition was stopped.';
+        this.isListening = false;
+        return;
       }
       this.isListening = false;
       callbacks.onError(errorMsg);
@@ -95,16 +112,25 @@ class BrowserSpeechRecognitionService {
       return true;
     } catch (err: any) {
       console.warn('Failed to start speech recognition:', err);
-      callbacks.onError('Could not start microphone listener: ' + (err.message || 'Unknown error'));
-      return false;
+      // Reinitialize once if recognition instance got into a stale state
+      try {
+        this.initRecognition();
+        this.recognition.lang = this.currentLanguage;
+        this.recognition.start();
+        return true;
+      } catch (retryErr: any) {
+        callbacks.onError('Could not start microphone listener: ' + (retryErr.message || err.message || 'Unknown error'));
+        return false;
+      }
     }
   }
 
   public stop(): void {
+    this.intentionalStop = true;
     if (this.recognition && this.isListening) {
       try {
         this.recognition.stop();
-      } catch (e) {
+      } catch {
         // Ignored
       }
     }
@@ -112,10 +138,11 @@ class BrowserSpeechRecognitionService {
   }
 
   public abort(): void {
+    this.intentionalStop = true;
     if (this.recognition) {
       try {
         this.recognition.abort();
-      } catch (e) {
+      } catch {
         // Ignored
       }
     }

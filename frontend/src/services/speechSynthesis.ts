@@ -7,6 +7,8 @@ export interface SpeechSynthesisOptions {
   lang?: string;
   onStart?: () => void;
   onEnd?: () => void;
+  onPause?: () => void;
+  onResume?: () => void;
   onError?: (err: any) => void;
 }
 
@@ -14,12 +16,15 @@ class BrowserSpeechSynthesisService {
   private synth: SpeechSynthesis | null = null;
   private voices: SpeechSynthesisVoice[] = [];
   private currentUtterance: SpeechSynthesisUtterance | null = null;
+  private voiceListeners: Set<(voices: SpeechSynthesisVoice[]) => void> = new Set();
 
   constructor() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       this.synth = window.speechSynthesis;
       this.loadVoices();
-      if (this.synth.onvoiceschanged !== undefined) {
+      if (typeof this.synth.addEventListener === 'function') {
+        this.synth.addEventListener('voiceschanged', () => this.loadVoices());
+      } else if (this.synth.onvoiceschanged !== undefined) {
         this.synth.onvoiceschanged = () => this.loadVoices();
       }
     }
@@ -28,7 +33,18 @@ class BrowserSpeechSynthesisService {
   private loadVoices(): void {
     if (this.synth) {
       this.voices = this.synth.getVoices();
+      this.voiceListeners.forEach((cb) => cb(this.voices));
     }
+  }
+
+  public onVoicesChanged(listener: (voices: SpeechSynthesisVoice[]) => void): () => void {
+    this.voiceListeners.add(listener);
+    if (this.voices.length > 0) {
+      listener(this.voices);
+    }
+    return () => {
+      this.voiceListeners.delete(listener);
+    };
   }
 
   public isSupported(): boolean {
@@ -40,6 +56,21 @@ class BrowserSpeechSynthesisService {
       this.voices = this.synth.getVoices();
     }
     return this.voices;
+  }
+
+  public findBestVoiceForLanguage(lang: string): SpeechSynthesisVoice | null {
+    const allVoices = this.getVoices();
+    if (allVoices.length === 0) return null;
+
+    const normalized = lang.toLowerCase().replace('_', '-');
+    const exactMatch = allVoices.find((v) => v.lang.toLowerCase().replace('_', '-') === normalized);
+    if (exactMatch) return exactMatch;
+
+    const prefix = normalized.split('-')[0];
+    const prefixMatch = allVoices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+    if (prefixMatch) return prefixMatch;
+
+    return allVoices[0];
   }
 
   public speak(text: string, options: SpeechSynthesisOptions = {}): boolean {
@@ -63,14 +94,20 @@ class BrowserSpeechSynthesisService {
     if (options.voice) {
       utterance.voice = options.voice;
     } else {
-      // Pick matching language voice or standard english voice
-      const targetLang = options.lang || 'en-IN';
-      const matched = this.voices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith(targetLang.toLowerCase().slice(0, 2)));
+      const matched = this.findBestVoiceForLanguage(utterance.lang);
       if (matched) utterance.voice = matched;
     }
 
     utterance.onstart = () => {
       options.onStart?.();
+    };
+
+    utterance.onpause = () => {
+      options.onPause?.();
+    };
+
+    utterance.onresume = () => {
+      options.onResume?.();
     };
 
     utterance.onend = () => {
@@ -79,7 +116,6 @@ class BrowserSpeechSynthesisService {
     };
 
     utterance.onerror = (e) => {
-      // Ignore canceled error if intentional stop
       if (e.error !== 'canceled' && e.error !== 'interrupted') {
         console.warn('Speech synthesis error:', e);
         options.onError?.(e);
